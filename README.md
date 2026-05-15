@@ -1,0 +1,248 @@
+# Team Task Manager
+
+A full-stack task and project management app with JWT authentication, role-based access control, project membership, task assignment, overdue tracking, and a responsive React dashboard.
+
+## Overview
+
+This project is split into two independent apps:
+
+- [server](C:/Users/Sarthak/Downloads/team%20task%20manager/server): Express + MongoDB backend
+- [client](C:/Users/Sarthak/Downloads/team%20task%20manager/client): React + Vite frontend
+
+The app supports:
+
+- user signup and login with JWT
+- password hashing with `bcryptjs`
+- Admin and Member roles
+- project creation and team assignment
+- task creation, assignment, filtering, and status updates
+- overdue task detection
+- dashboard summaries for progress tracking
+- responsive UI for desktop and mobile
+
+## Tech Stack
+
+- Frontend: React, Vite, React Router, Tailwind CSS
+- Backend: Express, Mongoose, Zod, JWT
+- Database: MongoDB
+- Deployment: Vercel frontend, Railway or Render backend
+
+## Features
+
+- Authentication with signup, login, and persistent session storage in `localStorage`
+- First registered user becomes the initial `admin`
+- Role-based access control for `admin` and `member`
+- Admin can create, update, and delete projects
+- Admin can add project members by email
+- Admin can create, assign, update, and delete tasks
+- Members can only view their assigned tasks
+- Members can update the status of their own assigned tasks
+- Task assignment is restricted to project members
+- Automatic overdue detection for unfinished tasks past the due date
+- Dashboard cards for total, completed, in-progress, and overdue tasks
+- Filtering by project, status, priority, and overdue state
+- Responsive sidebar-based frontend UI
+- Loading states, toast feedback, and empty states
+
+## Project Structure
+
+```text
+team task manager/
+├─ client/
+│  ├─ src/
+│  ├─ package.json
+│  ├─ package-lock.json
+│  └─ vercel.json
+├─ server/
+│  ├─ src/
+│  ├─ package.json
+│  └─ package-lock.json
+└─ README.md
+```
+
+## Local Setup
+
+### 1. Install backend dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 2. Install frontend dependencies
+
+```bash
+cd ../client
+npm install
+```
+
+### 3. Configure environment variables
+
+Backend env file:
+
+```bash
+cd ../server
+cp .env.example .env
+```
+
+Frontend env file:
+
+```bash
+cd ../client
+cp .env.example .env
+```
+
+### 4. Required backend environment variables
+
+In `server/.env`:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/team-task-manager
+JWT_SECRET=replace-with-a-secure-random-string
+CLIENT_URL=http://localhost:5173
+```
+
+### 5. Required frontend environment variable
+
+In `client/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### 6. Run the apps
+
+Backend:
+
+```bash
+cd server
+npm run dev
+```
+
+Frontend:
+
+```bash
+cd client
+npm run dev
+```
+
+Frontend will run at:
+
+```text
+http://localhost:5173
+```
+
+Backend health route:
+
+```text
+http://localhost:5000/api/health
+```
+
+## Production Notes
+
+### Backend
+
+For Railway or Render:
+
+- Root Directory: `server`
+- Build Command: `npm install`
+- Start Command: `npm start`
+
+Set these backend environment variables:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `CLIENT_URL`
+
+### Frontend
+
+For Vercel:
+
+- Root Directory: `client`
+- Build Command: `npm run build`
+
+Set this frontend environment variable:
+
+```env
+VITE_API_URL=https://your-backend-domain/api
+```
+
+The frontend also includes [client/vercel.json](C:/Users/Sarthak/Downloads/team%20task%20manager/client/vercel.json) so React Router routes work on refresh and direct navigation.
+
+## API Routes
+
+### Auth
+
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+
+### Dashboard
+
+- `GET /api/dashboard/summary`
+
+### Users
+
+- `GET /api/users`
+- `PATCH /api/users/:userId/role`
+
+### Projects
+
+- `GET /api/projects`
+- `POST /api/projects`
+- `GET /api/projects/:projectId`
+- `PATCH /api/projects/:projectId`
+- `DELETE /api/projects/:projectId`
+
+### Tasks
+
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/tasks/:taskId`
+- `PATCH /api/tasks/:taskId`
+- `DELETE /api/tasks/:taskId`
+
+## Default Role Behavior
+
+- The very first user who signs up becomes `admin`
+- Every user after that is created as `member`
+- Admins can later promote or demote users from the dashboard
+
+## Common Deployment Issues
+
+### `Route not found: POST /auth/login`
+
+This usually means the frontend is hitting the backend without the `/api` prefix.
+
+Correct frontend API URL:
+
+```env
+VITE_API_URL=https://your-backend-domain/api
+```
+
+### CORS blocked between Vercel and backend
+
+Make sure:
+
+- frontend URL is added to backend `CLIENT_URL`
+- backend is redeployed after env changes
+- frontend is using the correct backend URL
+
+### MongoDB connection errors
+
+Do not use local MongoDB URLs like:
+
+```text
+mongodb://127.0.0.1:27017/team-task-manager
+```
+
+in production. Use MongoDB Atlas or another hosted MongoDB connection string.
+
+## Test Accounts
+
+If you created local seed/test users during development, they only work for the database where they were created. Production databases may not contain those accounts.
+
+## License
+
+This project is for learning, portfolio, and internal project use.
